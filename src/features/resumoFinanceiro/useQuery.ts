@@ -22,7 +22,6 @@ interface Params {
   subgrupoId?: string | null;
 }
 
-
 export const useFinanceiroResumo = ({
     nivel,
     modo,
@@ -54,6 +53,7 @@ export const useFinanceiroResumo = ({
   }
 
   if (nivel === "rubrica") {
+    console.log("Rubrica", grupoId,subgrupoId, modo)
     if (!grupoId || !subgrupoId) return [];
     result = modo === "mensal"
       ? (await getResumoMensalPorRubrica(ano, mes!, grupoId, subgrupoId)).data

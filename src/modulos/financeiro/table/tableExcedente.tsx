@@ -2,6 +2,8 @@ import {
   UseFinanceiroExcendenteAno,
   UseFinanceiroExcendenteMensal,
 } from "@/features/tendencia/use.tendencia";
+import { useExcedente } from "@/features/tendencia/useQueryExcedente";
+import { useDrillStore } from "@/store/drillStore";
 import { useExcedenteStore } from "@/store/excedenteStore";
 import {
   Paper,
@@ -18,38 +20,48 @@ import { useEffect } from "react";
 interface TableExcedentePropos {
   ano: number;
   mes?: number;
+  modo: "mensal" | "consolidado";
 }
-export const TableExcedente = ({ ano, mes }: TableExcedentePropos) => {
-  const { data, loading } = mes
-    ? UseFinanceiroExcendenteMensal(ano, mes)
-    : UseFinanceiroExcendenteAno(ano);
+export const TableExcedente = ({ ano, mes, modo }: TableExcedentePropos) => {
+  const {level, grupoId, subgrupoId} = useDrillStore();
+  console.log("Excedente: ",level, grupoId, subgrupoId)
+
+      const { data, isLoading } = useExcedente({
+        nivel:level, modo, ano, mes, grupoId, subgrupoId})
 
   const setExcedentes = useExcedenteStore((state) => state.setExcedentes);
-
+  
   useEffect(() => {
-    if (!loading && data) {
+    if (!isLoading && data) {
+      console.log(data)
       setExcedentes(data);
     }
-  }, [data, loading, setExcedentes]);
+  }, [data, isLoading, setExcedentes]);
 
-  if (loading) {
+  if (isLoading) {
     return <span>Carregando...</span>;
   }
-
-  if (loading) return <span>Carregando...</span>;
 
   return (
     <Paper
       sx={{
         width: "100%",
-        height:"100%",
+        height: "100%",
         p: 2,
         boxShadow: 3,
         borderRadius: 2,
-        boxSizing:"border-box"
+        boxSizing: "border-box",
       }}
     >
-      <Typography variant="subtitle1" sx={{ mb: 1, fontSize:"0.95rem", fontWeight: 600, letterSpacing:"0.02em" }}>
+      <Typography
+        variant="subtitle1"
+        sx={{
+          mb: 1,
+          fontSize: "0.95rem",
+          fontWeight: 600,
+          letterSpacing: "0.02em",
+        }}
+      >
         TOP 5 GRUPOS EXCENDENTES
       </Typography>
 
@@ -67,6 +79,9 @@ export const TableExcedente = ({ ano, mes }: TableExcedentePropos) => {
               <TableCell>
                 <Typography>Grupo</Typography>
               </TableCell>
+              <TableCell>
+                <Typography>Descrição</Typography>
+              </TableCell>
               <TableCell align="left">Orçado</TableCell>
               <TableCell align="left">Realizado</TableCell>
               <TableCell align="left">Diferença</TableCell>
@@ -74,7 +89,7 @@ export const TableExcedente = ({ ano, mes }: TableExcedentePropos) => {
             </TableRow>
           </TableHead>
           <TableBody>
-            {data.map((row, index) => (
+            {data?.map((row, index) => (
               <TableRow
                 key={index}
                 sx={(theme) => ({
@@ -92,6 +107,7 @@ export const TableExcedente = ({ ano, mes }: TableExcedentePropos) => {
                 })}
               >
                 <TableCell>{row.id_grupo}</TableCell>
+                <TableCell>{row.descricao}</TableCell>
                 <TableCell>
                   {row.orcado.toLocaleString("pt-BR", {
                     style: "currency",

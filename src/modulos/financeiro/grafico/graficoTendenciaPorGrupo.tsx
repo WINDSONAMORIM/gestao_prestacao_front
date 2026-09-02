@@ -12,6 +12,7 @@ import {
   YAxis,
   Tooltip,
 } from "recharts";
+import { TooltipTendenciaPorGrupo } from "../tooltip/tooltipTendenciaPorGrupo";
 
 export function GraficoTendenciaPorGrupo({grupoId,}: {grupoId: string | null;}) {
   const { data: response } = useQuery({
@@ -27,7 +28,7 @@ export function GraficoTendenciaPorGrupo({grupoId,}: {grupoId: string | null;}) 
       <AreaChart data={data}>
         <XAxis dataKey="mes" />
         <YAxis />
-        <Tooltip />
+        <Tooltip content={<TooltipTendenciaPorGrupo />} />
 
         <Area dataKey="realizado" stroke="#00E676" fill="#00E67633" />
         <Line dataKey="orcado" stroke="#1976d2" />

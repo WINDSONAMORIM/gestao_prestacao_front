@@ -9,6 +9,7 @@ export interface TendenciaPorGrupo{
 
 export interface ExcedenteAno{
   id_grupo: string;
+  descricao: string;
   orcado: number;
   realizado: number;
   diferenca: number;

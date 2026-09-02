@@ -4,7 +4,9 @@ import {
   getTendenciaPorGrupo,
   getTendenciaPorSubGrupo,
   getTopExcedenteAnual,
+  getTopExcedenteAnualSubgrupo,
   getTopExcedenteMensal,
+  getTopExcedenteMensalSubgrupo,
 } from "./tendencia.service";
 import { ExcedenteAno, TendenciaPorGrupo } from "./tendencia.types";
 
@@ -51,6 +53,7 @@ export const fetchExcedenteAno = async (
     return [
       {
         id_grupo: "09",
+        descricao:"despesas diversas",
         orcado: 6806641.8,
         realizado: 1177490.19,
         diferenca: -5629151.61,
@@ -58,6 +61,7 @@ export const fetchExcedenteAno = async (
       },
       {
         id_grupo: "10",
+        descricao:"juros",
         orcado: 0,
         realizado: 279.09,
         diferenca: 279.09,
@@ -71,6 +75,16 @@ export const fetchExcedenteAno = async (
   return data;
 };
 
+export const fetchExcedenteAnoSubgrupo = async (
+  ano: number,
+  id_grupo: string,
+): Promise<ExcedenteAno[]> => {
+  // let data: ExcedenteAno[];
+    const response = await getTopExcedenteAnualSubgrupo(ano, id_grupo);
+    const data = response.data ?? [];
+  return data;
+};
+
 export const fetchExcedenteMensal = async (
   ano: number,
   mes: number
@@ -80,6 +94,7 @@ export const fetchExcedenteMensal = async (
     return [
       {
         id_grupo: "09",
+        descricao:"despesas diversas",
         orcado: 6806641.8,
         realizado: 1177490.19,
         diferenca: -5629151.61,
@@ -87,6 +102,7 @@ export const fetchExcedenteMensal = async (
       },
       {
         id_grupo: "10",
+        descricao: "juros",
         orcado: 0,
         realizado: 279.09,
         diferenca: 279.09,
@@ -97,5 +113,15 @@ export const fetchExcedenteMensal = async (
     const response = await getTopExcedenteMensal(ano, mes);
     data = response.data ?? [];
   }
+  return data;
+};
+
+export const fetchExcedenteMensalSubgrupo = async (
+  ano: number,
+  id_grupo: string,
+  mes: number
+): Promise<ExcedenteAno[]> => {
+    const response = await getTopExcedenteMensalSubgrupo(ano, id_grupo, mes);
+    const data = response.data ?? [];
   return data;
 };

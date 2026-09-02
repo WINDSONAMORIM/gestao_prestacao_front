@@ -12,6 +12,7 @@ import {
 import { ResumoUI } from "@/features/resumoFinanceiro/financeiro.types";
 import { useDrillStore } from "@/store/drillStore";
 import { useFinanceiroResumo } from "@/features/resumoFinanceiro/useQuery";
+import { abreviaTexto } from "@/shared/abreviarTexto";
 
 interface Props {
   modo: "mensal" | "consolidado";
@@ -98,7 +99,7 @@ export const CollapsibleTable = ({
                 },
               })}
             >
-              <TableCell>{row.descricao}</TableCell>
+              <TableCell>{abreviaTexto(row.descricao)}</TableCell>
 
               <TableCell align="left">
                 {row.orcado.toLocaleString("pt-BR", {

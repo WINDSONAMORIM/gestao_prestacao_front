@@ -21,7 +21,7 @@ export function GraficoFinanceiro({
 }) {
   const [tipo, setTipo] = useState<TipoGrafico>("consolidado");
 
-  const { level, grupoId } = useDrillStore();
+  const { level, grupoId, subgrupoId } = useDrillStore();
 
   const tipoGrafico = !grupoId ? "consolidado" : tipo
 
@@ -31,6 +31,7 @@ export function GraficoFinanceiro({
     ano,
     mes,
     grupoId,
+    subgrupoId
   });
 
   const handleChange = (_: SyntheticEvent, value: TipoGrafico) => {

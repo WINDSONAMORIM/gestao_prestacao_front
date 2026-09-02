@@ -173,6 +173,7 @@ const Dashboard = () => {
       >
         <Grid size={{xs:12, md:7}}sx={{display:"flex"}}>
           <TableExcedente
+            modo={modo}
             ano={anoSelecionado}
             mes={mesSelecionado?.value ?? 0}
           />

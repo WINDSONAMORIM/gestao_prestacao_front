@@ -6,6 +6,20 @@ export interface ResumoPorGrupo {
   orcado: number;
   realizado: number;
 }
+export interface ResumoPorSubGrupo extends ResumoPorGrupo {
+  id_subgrupo: string;
+}
+
+export interface ResumoPorRubrica extends ResumoPorSubGrupo {
+  id_rubrica: string;
+}
+
+export interface ResumoUI extends ResumoPorGrupo{
+  id_subgrupo?: string;
+  id_rubrica?: string;
+  variacao: number;
+  ui: FinanceiroUI;
+}
 
 export interface ResumoAnualPorRubrica {
   ano: number;
@@ -19,20 +33,10 @@ export interface ResumoMensalPorRubrica {
   id_grupo: string;
   id_subgrupo: string;
 }
-export interface ResumoUI extends ResumoPorGrupo{
-  id_subgrupo?: string;
-  id_rubrica?: string;
-  variacao: number;
-  ui: FinanceiroUI;
-}
 
 export interface FinanceiroUI{
   color?: string;
   icon?: string;
-}
-
-export interface ResumoPorSubGrupo extends ResumoPorGrupo {
-  id_subgrupo: string;
 }
 
 export type ResumoPorGrupoResponse = ApiResponse<ResumoPorGrupo[]>;

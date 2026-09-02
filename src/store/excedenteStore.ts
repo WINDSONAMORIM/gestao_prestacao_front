@@ -1,7 +1,8 @@
 import { create } from "zustand";
 
-interface Excedente {
+export interface Excedente {
     id_grupo: string;
+    descricao: string,
     orcado: number;
     realizado: number;
     diferenca: number;
