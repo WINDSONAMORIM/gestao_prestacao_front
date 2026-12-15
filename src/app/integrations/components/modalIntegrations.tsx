@@ -1,20 +1,32 @@
-import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
+import Image from "next/image";
+import { z } from "zod";
+import { useState } from "react";
+import { Client } from "../../../clients/clients";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import Image from "next/image";
-import { useState } from "react";
-import { Client } from "../clients";
+import { Box, Button, IconButton, Modal, TextField } from "@mui/material";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import type { ModalProps } from "@mui/material/Modal";
+
+const integrationSchema = z.object({
+  username: z.string().min(1, "Username is required").min(3, `O usuário precisa ter pelo menos 3 caracteres`),
+  password: z.string().min(1, "Password is required").min(6, `A senha precisa ter pelo menos 6 caracteres`),
+});
+
+type IntegrationsFormData = z.infer<typeof integrationSchema>;
 
 interface ModalIntergrationProps {
   open: boolean;
   onClose: () => void;
-  client: Client | null;
   handleConection: (data: {
     username: string;
     password: string;
     client: Client;
   }) => void;
+  client: Client | null;
+  disabled?: boolean;
 }
 
 export const ModalIntegrations = ({
@@ -22,6 +34,7 @@ export const ModalIntegrations = ({
   onClose,
   client,
   handleConection,
+  disabled
 }: ModalIntergrationProps) => {
   const style = {
     position: "absolute",
@@ -36,22 +49,37 @@ export const ModalIntegrations = ({
     p: 4,
     display: "flex",
     flexDirection: "column",
-    alignItens: "center",
+    alignItems: "center",
     justifyContent: "center",
   };
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [visiblePassword, setVisiblePassword] = useState(true);
 
-  const handleSubmit = () => {
+  const {register, handleSubmit, formState: { errors, isSubmitting },reset,} = useForm<IntegrationsFormData>({
+    resolver: zodResolver(integrationSchema),
+    mode: "onBlur",
+    defaultValues: {
+      username: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = (data: IntegrationsFormData) => {
+    
     if (!client) return;
+
     handleConection({
-      username,
-      password,
+      ...data,
       client,
     });
   };
+
+const handleClose:ModalProps['onClose'] = (event, reason) => {
+  if (disabled) return;
+
+  reset();
+  onClose();
+};
 
   const handleTogglePassword = () => {
     setVisiblePassword((prev) => !prev);
@@ -61,11 +89,18 @@ export const ModalIntegrations = ({
     <>
       <Modal
         open={open}
-        onClose={onClose}
+        onClose={handleClose}
         aria-labelledby="modal-modal-title"
         aria-describedby="modal-modal-description"
       >
-        <Box sx={style}>
+        <Box
+          sx={{
+            ...style,
+            opacity: disabled ? 0.4 : 1,
+            pointerEvents: disabled ? "none" : "auto",
+            transition: "opacity 0.3s ease",
+          }}
+        >
           <Image
             width={200}
             height={200}
@@ -87,9 +122,11 @@ export const ModalIntegrations = ({
             <TextField
               label="Usuario"
               variant="standard"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
               fullWidth
+              color={errors.username ? "error" : "primary"}
+              {...register("username")}
+              error={!!errors.username}
+              helperText={errors.username?.message}
             />
           </Box>
           <Box
@@ -109,18 +146,20 @@ export const ModalIntegrations = ({
             <TextField
               label="Senha"
               variant="standard"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              {...register("password")}
+              color={errors.password ? "error" : "primary"}
+              error={!!errors.password}
+              helperText={errors.password?.message}
               fullWidth
               type={visiblePassword ? "password" : "text"}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
-                  handleSubmit();
+                  handleSubmit(onSubmit);
                 }
               }}
             />
           </Box>
-          <Button onClick={handleSubmit}>Conectar</Button>
+          <Button onClick={handleSubmit(onSubmit)}>Conectar</Button>
         </Box>
       </Modal>
     </>

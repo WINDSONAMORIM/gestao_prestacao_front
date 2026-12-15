@@ -13,7 +13,7 @@ interface CardIntegrationsProps {
 }
 
 export const CardIntegrations = ({connected, onOpen, client, description, image}: CardIntegrationsProps) => {
-
+    console.log("CardIntegrations", connected, client);
     return (
         <Card sx={{
             background:
