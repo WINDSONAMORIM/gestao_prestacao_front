@@ -3,27 +3,32 @@
 import { SyntheticEvent, useState } from "react";
 import { Box, Tabs, Tab } from "@mui/material";
 import { useDrillStore } from "@/store/drillStore";
-import { useFinanceiroResumo } from "@/features/resumoFinanceiro/useQuery";
-import { GraficoFinanceiroConsolidado } from "./grafico/graficoConsolidadoAnual";
-import { GraficoTendenciaPorGrupo } from "./grafico/graficoTendenciaPorGrupo";
+import { useFinanceiroResumo } from "@/features/resumoFinanceiro/financeiro.query";
+// import { useSicap } from "@/clients/sicap/sicap.query";
+// import { DocumentosSicap } from "@/clients/sicap/sicap.types";
+import {
+  ChartHistory,
+  BudgetEvolutionChart,
+  ChartBudgetMonitoring,
+  // ChartInvoice,
+} from "@/app/dashboard/components/charts";
+import { useBudgetEvolution } from "@/features/budgetEvolution/budgetEvolution.query";
+import { useHistory } from "@/features/history/use.history";
 
+type TipoGrafico = "analise" | "evolucao" | "comparativo";
 
-type TipoGrafico = "consolidado" | "tendencia";
-
-export function GraficoFinanceiro({
+export const GraficoFinanceiro = ({
   modo,
   ano,
   mes,
 }: {
-  modo: "mensal" | "consolidado";
+  modo: "mensal" | "anual";
   ano: number;
   mes: number;
-}) {
-  const [tipo, setTipo] = useState<TipoGrafico>("consolidado");
+}) => {
+  const { level, grupoId, subgrupoId, rubricaId } = useDrillStore();
 
-  const { level, grupoId, subgrupoId } = useDrillStore();
-
-  const tipoGrafico = !grupoId ? "consolidado" : tipo
+  const [tipo, setTipo] = useState<TipoGrafico>("analise");
 
   const { data = [] } = useFinanceiroResumo({
     nivel: level,
@@ -31,38 +36,55 @@ export function GraficoFinanceiro({
     ano,
     mes,
     grupoId,
-    subgrupoId
+    subgrupoId,
+    rubricaId,
   });
+
+  const { data: evolutionResponse } = useBudgetEvolution({
+    level,
+    ano,
+    grupoId,
+    subgrupoId,
+    rubricaId,
+  });
+
+  const evolutionData = evolutionResponse?.data ?? [];
+  console.log("evolutionData: ", evolutionData);
+
+  // const { data: response } = useSicap(modo, ano, mes, rubricaId);
+  // const dataNotas: DocumentosSicap[] = response?.data ?? [];
+
+  const { value: history } = useHistory();
+  const historyData = history?.data ?? [];
 
   const handleChange = (_: SyntheticEvent, value: TipoGrafico) => {
     if (value) setTipo(value);
-    console.log(`change: ${value}`)
   };
+  console.log("Grafico data: ", data);
+  console.log("Grafico GrupoId: ", grupoId);
+  console.log("Grafico Level: ", level);
 
-//   useEffect(() => {
-//   if (!grupoId && tipo === "tendencia") {
-//     setTipo("consolidado");
-//   }
-// }, [grupoId, tipo]);
+  const renderGrafico = () => {
+    switch (tipo) {
+      case "analise":
+        return <ChartBudgetMonitoring data={data} />;
+      case "evolucao":
+        return <BudgetEvolutionChart data={evolutionData} />;
+      case "comparativo":
+        return <ChartHistory data={historyData} />;
+      // default:
+      // return null
+    }
+  };
 
   return (
     <Box>
-      <Tabs
-        value={tipo}
-        // exclusive
-        onChange={handleChange}
-        // size="small"
-        sx={{ mb: 2 }}
-      >
-        <Tab value="consolidado" label ="Consolidado" />
-        <Tab value="tendencia" disabled={!grupoId} label = "Tendência" />
+      <Tabs value={tipo} onChange={handleChange} sx={{ mb: 2 }}>
+        <Tab value="analise" label="Analise Orçammentaria" />
+        <Tab value="evolucao" label="Evolução Mensal" />
+        <Tab value="comparativo" label={`Comparativo por ${level}`} />
       </Tabs>
-
-      {tipo === "consolidado" ? (
-        <GraficoFinanceiroConsolidado data={data} />
-      ) : (
-        <GraficoTendenciaPorGrupo grupoId={grupoId} />
-      )}
+      {renderGrafico()}
     </Box>
   );
-}
+};

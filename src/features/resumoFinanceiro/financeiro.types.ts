@@ -4,7 +4,8 @@ export interface ResumoPorGrupo {
   id_grupo: string;
   descricao: string;
   orcado: number;
-  realizado: number;
+  realizadoWebsass: number;
+  realizadoSicap: number;
 }
 export interface ResumoPorSubGrupo extends ResumoPorGrupo {
   id_subgrupo: string;

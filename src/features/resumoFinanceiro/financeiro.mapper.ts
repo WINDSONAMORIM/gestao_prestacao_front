@@ -7,7 +7,7 @@ export const mapResumo = (
 ): ResumoUI => {
 
   const orcado = item.orcado ?? 0;
-  const realizado = item.realizado ?? 0;
+  const realizado = item.realizadoWebsass ?? 0;
 
   let variacao = 0;
 
@@ -40,7 +40,8 @@ export const mapResumo = (
   return {
     ...item,
     orcado,
-    realizado,
+    realizadoSicap: item.realizadoSicap ?? 0,
+    realizadoWebsass: item.realizadoWebsass ?? 0,
     variacao,
     ui: {
       color,

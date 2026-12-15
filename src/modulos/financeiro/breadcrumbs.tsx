@@ -22,6 +22,7 @@ export const BreadcrumbsModern = () => {
   const {
     grupoDescricao,
     subgrupoDescricao,
+    rubricaDescricao,
     level,
     reset,
     voltar,
@@ -65,7 +66,12 @@ export const BreadcrumbsModern = () => {
 
         {/* 📈 SUBGRUPO */}
         {subgrupoDescricao && (
-          <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
+          <MotionLink
+          underline="hover"
+          color="inherit"
+          sx={{display:"flex", alignItems: "center", gap: 0.5, cursor: "pointer"}} 
+          onClick={voltar}
+          whileHover={{scale: 1.05}}>
             <Typography
               sx={{
                 display: "flex",
@@ -78,8 +84,26 @@ export const BreadcrumbsModern = () => {
               <InsightsIcon fontSize="small" />
               {subgrupoDescricao}
             </Typography>
+          </MotionLink>
+        )}
+          
+        {rubricaDescricao && (
+          <motion.div initial={{ opacity: 0, y: -5 }} animate={{ opacity: 1, y: 0 }}>
+            <Typography
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.5,
+                fontWeight: 600,
+                color: "primary.main",
+              }}
+            >
+              <InsightsIcon fontSize="small" />
+              {rubricaDescricao}
+            </Typography>
           </motion.div>
         )}
+
       </MUIBreadcrumbs>
     </Box>
   );

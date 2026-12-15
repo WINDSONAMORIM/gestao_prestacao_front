@@ -11,7 +11,7 @@ import {
     Tab,
 } from "@mui/material";
 
-type Modo = "consolidado" | "mensal";
+type Modo = "anual" | "mensal";
 
 export interface Mes {
     label: string;
@@ -42,7 +42,7 @@ export const FiltroPeriodo = ({
 }: Props) => {
     const handleTabChange = (event: React.SyntheticEvent, newValue: Modo) => {
         setModo(newValue);
-        if (newValue === "consolidado") {
+        if (newValue === "anual") {
             setMesSelecionado(null);
         } else if (newValue === "mensal" && !mesSelecionado) {
             setMesSelecionado(meses[0]);
@@ -79,8 +79,8 @@ export const FiltroPeriodo = ({
                         }}
                     >
                         <Tab
-                            label="Consolidado"
-                            value="consolidado"
+                            label="Anual"
+                            value="anual"
                             sx={{
                                 minHeight: 32,
                                 fontSize: "0.75rem",

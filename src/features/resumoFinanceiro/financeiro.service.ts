@@ -5,8 +5,13 @@ import { ResumoPorGrupo, ResumoPorRubrica, ResumoPorSubGrupo } from "./financeir
 export const getResumoAnualPorGrupo = async (ano: number): Promise<
   ApiResponse<ResumoPorGrupo[]>
 > => {
-  const response = await connection.get(`/financeiro/resumo-anual-grupo/${ano}`);
-  return response.data;
+  try {
+    const response = await connection.get(`/financeiro/resumo-anual-grupo/${ano}`);
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching annual summary by group:", error);
+    throw error;
+  }
 };
 
 export const getResumoMensalPorGrupo = async (ano: number, mes: number): Promise<
@@ -18,7 +23,7 @@ export const getResumoMensalPorGrupo = async (ano: number, mes: number): Promise
 
 export const getResumoAnualPorSubGrupo = async (ano: number, grupoId: string): Promise<
   ApiResponse<ResumoPorSubGrupo[]>
-> => {
+  > => {
 const response = await connection.get(`/financeiro/resumo-anual-subgrupo/${ano}/${grupoId}`);
   return response.data;
 };
@@ -30,15 +35,11 @@ export const getResumoMensalPorSubgrupo = async(ano:number, mes:number, id_grupo
   return response.data;
 }  
 
-export const getResumoAnualPorRubrica = async (
-  ano: number,
-  id_grupo: string,
-  id_subgrupo: string,
-): Promise<ApiResponse<ResumoPorRubrica[]>> => {
+export const getResumoAnualPorRubrica = async (ano: number, id_grupo: string, id_subgrupo: string): Promise<
+ApiResponse<ResumoPorRubrica[]>
+> => {
   const response = await connection.get(
-    `/financeiro/resumo-anual-rubrica/${ano}/${id_grupo}/${id_subgrupo}`,
-  );
-  console.log("Service Anual Rubrica:", response);
+    `/financeiro/resumo-anual-rubrica/${ano}/${id_grupo}/${id_subgrupo}`);
   return response.data;
 };
 
@@ -48,11 +49,9 @@ export const getResumoMensalPorRubrica = async (
   id_grupo: string,
   id_subgrupo: string,
 ): Promise<ApiResponse<ResumoPorRubrica[]>> => {
-  console.log(`Params: ${id_subgrupo} - ${mes}`);
   const response = await connection.get(
     `/financeiro/resumo-mensal-rubrica/${ano}/${mes}/${id_grupo}/${id_subgrupo}`,
   );
-  console.log("Service Mensal Rubrica:", response);
   return response.data;
 };
 
