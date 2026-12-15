@@ -166,8 +166,12 @@ export const NavBar = () => {
                   ml: 4,
                 }}
               >
-                <Typography variant="h6">HOSPITAL MUNICIPAL</Typography>
-                <Typography>Analise de Dados para Gestão Hospitalar</Typography>
+                <Typography variant="h6" color="#ffffff">
+                  HOSPITAL MUNICIPAL
+                </Typography>
+                <Typography color="#ffffff">
+                  Analise de Dados para Gestão Hospitalar
+                </Typography>
               </Box>
             </Box>
             <Box sx={{ display: "flex", alignItems: "center" }}>
