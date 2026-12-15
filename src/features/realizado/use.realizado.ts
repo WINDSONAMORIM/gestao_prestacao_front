@@ -1,15 +1,12 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
-import {
-  featchRealizadoMensal,
-  fetchRealizadoTotal,
-} from "./realizado.providers";
 import { RealizadoTotal } from "./realizado.types";
+import { getTotalRealizadoAnual, getTotalRealizadoMensal } from "./realizado.service";
 
-export const UseRealizadoTotal = (ano: number) => {
+export const UseRealizadoTotalAnual = (ano: number) => {
   const { data, isLoading } = useQuery<RealizadoTotal>({
     queryKey: ["realizadoTotal", ano],
-    queryFn: () => fetchRealizadoTotal(ano),
+    queryFn: () => getTotalRealizadoAnual(ano).then(res => res.data),
     enabled: !!ano
   });
 
@@ -19,10 +16,10 @@ export const UseRealizadoTotal = (ano: number) => {
   };
 };
 
-export const UseRealizadoMensal = (ano: number, mes: number) => {
+export const UseRealizadoTotalMensal = (ano: number, mes: number) => {
   const { data, isLoading } = useQuery<RealizadoTotal>({
     queryKey: ["realizadoTotal", ano, mes],
-    queryFn: () => featchRealizadoMensal(ano, mes),
+    queryFn: () => getTotalRealizadoMensal(ano, mes).then(res => res.data),
     enabled: !!ano && !!mes,
   });
 
@@ -35,11 +32,11 @@ export const UseRealizadoMensal = (ano: number, mes: number) => {
 export const useRealizadoModo = (modo: string, ano: number, mes: number) => {
   const isMensal = modo === "mensal";
 
-  const realizadoMensal = UseRealizadoMensal(ano, mes);
-  const realizadoTotal = UseRealizadoTotal(ano);
+  const realizadoMensal = UseRealizadoTotalMensal(ano, mes);
+  const realizadoAnual = UseRealizadoTotalAnual(ano);
 
   return {
-    value: isMensal ? realizadoMensal.value : realizadoTotal.value,
-    loading: isMensal ? realizadoMensal.loading : realizadoTotal.loading,
+    value: isMensal ? realizadoMensal.value : realizadoAnual.value,
+    loading: isMensal ? realizadoMensal.loading : realizadoAnual.loading,
   };
 };

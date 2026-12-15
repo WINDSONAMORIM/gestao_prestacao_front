@@ -6,119 +6,81 @@ import {
   Grid,
   Typography,
   Paper,
+  Alert,
+  CircularProgress,
+  Backdrop,
 } from "@mui/material";
-
 import UploadFileIcon from "@mui/icons-material/UploadFile";
-
 import { useState } from "react";
-import {
-  downloadProcess,
-  getToken,
-  previewTable,
-} from "./myFlux/integrations.myflux.service";
+
 import TableMy from "./components/table";
-import { TableResponseApi } from "@/types/apiResponse";
-import { ProcessoMyflux } from "./myFlux/myFlux.types";
-import { useDownloadEvents } from "./myFlux/integrations.myflux.useDownLoadEvents";
 import { CardIntegrations } from "./components/cardIntegrations";
-import { Client, clients } from "./clients";
+import { Client, clients } from "../../clients/clients";
 import { ModalIntegrations } from "./components/modalIntegrations";
+import { useClientConnection } from "@/clients/useClientConnection";
+import { useMyfluxProcesses } from "@/clients/myFlux/useMyfluxProcesses";
+import { useClientStatus } from "@/clients/useClientsStatus";
 
 const IntegrationsPage = () => {
-
+  const {
+    tableData,
+    loadingDownload,
+    handleCheck,
+    handleFileChange,
+    downloadSelected,
+  } = useMyfluxProcesses();
   const [open, setOpen] = useState(false);
-  const [tableData, setTableData] = useState<TableResponseApi<ProcessoMyflux> | null>(null);
+  const [openAlert, setOpenAlert] = useState(false);
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
-  const [clientsState, setClientsState] = useState(clients);
-  const [loadingDownload, setLoadingDownload] = useState(false);
 
-  const hasConnected = clientsState.some(c => c.connected)
+  const { connect } = useClientConnection();
 
-const handleCheck = (id: string | number, checked: boolean) => {
-  setTableData((previousData) => {
-    if (!previousData) {
-      return previousData;
-    }
+  const { data: myfluxConnected = false, isPending: isMyfluxPending, isFetching: isMyfluxFetching } = useClientStatus("myflux");
 
-    return {
-      ...previousData,
-      data: previousData.data.map((item) =>
-        String(item.Id) === String(id)
-          ? {
-              ...item,
-              check: checked,
-            }
-          : item,
-      ),
-    };
-  });
-};
+  const { data: sicapConnected = false, isPending: isSicapPending, isFetching: isSicapFetching } = useClientStatus("sicap");
 
-  const myflux = clientsState.find((c) => c.id === 1);
+  const isPending = isMyfluxPending || isSicapPending;
+  const isFetching = isMyfluxFetching || isSicapFetching;
+  const isLoading = isPending || isFetching;
 
-  useDownloadEvents({ connected: myflux?.token ? true : false, setTableData });
+  const connections = {
+    myflux: { connected: myfluxConnected },
+    sicap: { connected: sicapConnected },
+  };
 
   const handleClose = () => setOpen(false);
 
   const handleClient = (client: Client) => {
+    console.log("handleClient", client.name);
     setSelectedClient(client);
     setOpen(true);
   };
 
-  const onConection = async ({ username, password, client }: { username: string; password: string, client: Client }) => {
-    console.log(client)
-    try {
-      const result = await getToken({ username, password });
+  const handleConnection = async (data: {
+    username: string;
+    password: string;
+    client: Client;
+  }) => {
+    const connected = await connect(data);
+    console.log("handleConnection", connected.data.connected);
+    if (connected.success) {
       setOpen(false);
-      setClientsState(prev => prev.map(c => c.id === client.id ? { ...c, connected: true, token: result.data.token } : c))
-    } catch (error) {
-      console.error("Error connecting:", error);
-      return;
+    } else if (!connected.data.connected) {
+        console.log("Erro ao conectar com o cliente. Verifique suas credenciais e tente novamente.");
+        setOpenAlert(true);
     }
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
-    const result = await previewTable(file);
-
-    setTableData({...result, data: result.data.map((item) => ({ ...item, check: true }))});
-  };
-
-  const setDownload = async () => {
-    console.log("Clicado Download")
-    if (!tableData || !myflux?.token) return;
-    console.log(tableData.data)
-    const processSelected = tableData.data.filter(m => m.check)
-    try {
-      setLoadingDownload(true)
-      
-      console.log(processSelected)
-      for (const processo of processSelected) {
-        const blob = await downloadProcess(processo, myflux?.token);
-        console.log("Blob:", blob);
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = `${processo.Seq}_${processo.Id}.zip`;
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
-      }
-
-    } catch (error) {
-      console.log(error)
-    }
-    finally {
-      setLoadingDownload(false)
-    }
-  };
+  console.log({
+    myflux: {
+      pending: isMyfluxPending,
+      fetching: isMyfluxFetching,
+    },
+    sicap: {
+      pending: isSicapPending,
+      fetching: isSicapFetching,
+    },
+  });
 
   return (
     <>
@@ -129,22 +91,27 @@ const handleCheck = (id: string | number, checked: boolean) => {
         <Typography variant="h6" textAlign={"center"}>
           Conecte-se aos sistemas externos do portal
         </Typography>
-        <Grid container m={2} spacing={2}>
-          {clientsState.map((c) => (
-            <Grid key={c.id} size={{ xs: 12, md: 3 }}>
-              <CardIntegrations
-                connected={c.connected}
-                onOpen={() => handleClient(c)}
-                client={c.name}
-                description={c.description}
-                image={c.image}
-              />
-            </Grid>
-          ))}
-        </Grid>
+       
+          <Grid container m={2} spacing={2}>
+            {clients.map((c) => {
+              const connection = connections[c.id];
+              return (
+                <Grid key={c.id} size={{ xs: 12, md: 3 }}>
+                  <CardIntegrations
+                    connected={connection.connected}
+                    onOpen={() => handleClient(c)}
+                    client={c.name}
+                    description={c.description}
+                    image={c.image}
+                  />
+                </Grid>
+              );
+            })}
+          </Grid>
+       
       </Box>
       <Divider sx={{ my: 4 }} />
-      {hasConnected ? (
+      {connections.myflux?.connected ? (
         <Paper
           elevation={3}
           sx={{
@@ -185,7 +152,7 @@ const handleCheck = (id: string | number, checked: boolean) => {
             disabled={!tableData || loadingDownload}
             variant="contained"
             component="label"
-            onClick={setDownload}
+            onClick={downloadSelected}
             sx={{
               borderRadius: 4,
               px: 4,
@@ -203,8 +170,9 @@ const handleCheck = (id: string | number, checked: boolean) => {
       <ModalIntegrations
         open={open}
         onClose={handleClose}
-        handleConection={onConection}
+        handleConection={handleConnection}
         client={selectedClient}
+        disabled={openAlert}
       />
 
       {tableData && (
@@ -226,6 +194,40 @@ const handleCheck = (id: string | number, checked: boolean) => {
           </Paper>
         </Box>
       )}
+      <Backdrop
+        open={openAlert}
+        sx={{
+          zIndex: (theme) => theme.zIndex.modal + 1,
+          backgroundColor: "rgba(0, 0, 0, 0.65)",
+        }}
+      >
+        <Alert
+          severity="error"
+          variant="filled"
+          onClose={() => setOpenAlert(false)}
+          sx={{
+            width: "90%",
+            maxWidth: 450,
+          }}
+        >
+          Erro ao conectar com o cliente. Verifique suas credenciais e tente
+          novamente.
+        </Alert>
+      </Backdrop>
+      <Backdrop
+        open={isLoading}
+        sx={{
+          color: "#fff",
+          backgroundColor: "rgba(0, 0, 0, 0.65)",
+          zIndex: (theme) => theme.zIndex.modal + 1,
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+        }}
+      >
+        <CircularProgress color="inherit" />
+        <Typography>Verificando conexões...</Typography>
+      </Backdrop>
     </>
   );
 };

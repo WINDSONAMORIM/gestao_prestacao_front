@@ -1,0 +1,1 @@
+export type TipoGrafico = "analise" | "evolucao" | "comparativo";
